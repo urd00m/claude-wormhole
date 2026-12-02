@@ -75,9 +75,7 @@ try {
   assert.equal(requests.length, 1);
   reject = false;
   const revisedId = await send("A reviewed revised request", rejectedAt + 1000);
-  assert.equal(requests.length, 2);
-  assert(requests[0].endsWith("User message:\nInitial request"));
-  assert(requests[1].endsWith("User message:\nA reviewed revised request"));
+  assert.deepEqual(requests, ["Initial request", "A reviewed revised request"]);
   assert(edits.at(-1)?.includes("Revised request accepted"));
   assert(store.deliveries("completed").some((delivery) => delivery.id === revisedId));
   oldWake({ kind: "notification", taskId: "rejected-turn-after", status: "completed", summary: "late old task" });
