@@ -1,4 +1,5 @@
 // Exercise the real Slack event/action handlers using a fake Slack client.
+import "../../scripts/test-env.mjs";
 import assert from "node:assert/strict";
 import type { App } from "@slack/bolt";
 import { env, parseConfig } from "../config.js";

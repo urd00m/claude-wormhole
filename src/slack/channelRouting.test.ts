@@ -1,3 +1,4 @@
+import "../../scripts/test-env.mjs";
 // Exercise real event handlers without starting an agent or contacting Slack.
 import assert from "node:assert/strict";
 import type { App } from "@slack/bolt";

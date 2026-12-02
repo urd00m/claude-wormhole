@@ -3,21 +3,16 @@
 //  - Drops entries whose reaction was removed.
 //  - Drops entries that fail with "no_reaction" or other permanent shapes.
 //  - KEEPS entries whose removal failed transiently, so the next boot retries.
+import "../../scripts/test-env.mjs";
 import fs from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
+import { DATA_DIR } from "../config.js";
 
 function assert(cond: unknown, msg: string): asserts cond {
   if (!cond) throw new Error(`ASSERT: ${msg}`);
 }
 
-// INDEX_FILE in activeMarker is `path.join(process.cwd(), "data", ...)` and is
-// captured at module-eval time, so chdir must happen BEFORE the dynamic import.
-const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "activeMarker-test-"));
-const origCwd = process.cwd();
-process.chdir(tmp);
-
-const indexPath = path.join(tmp, "data", "active-sessions.json");
+const indexPath = path.join(DATA_DIR, "active-sessions.json");
 async function writeIndex(entries: Array<{ channel: string; threadTs: string }>) {
   await fs.mkdir(path.dirname(indexPath), { recursive: true });
   await fs.writeFile(indexPath, JSON.stringify(entries, null, 2));
@@ -135,6 +130,5 @@ try {
 
   console.log("activeMarker.test.ts: PASS (6 cases)");
 } finally {
-  process.chdir(origCwd);
-  await fs.rm(tmp, { recursive: true, force: true });
+  await fs.rm(indexPath, { force: true });
 }

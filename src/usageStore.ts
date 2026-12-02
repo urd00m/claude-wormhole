@@ -22,9 +22,10 @@ import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { DATA_DIR } from "./config.js";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const DEFAULT_CACHE_PATH = path.join(REPO_ROOT, "data", "usage.json");
+const DEFAULT_CACHE_PATH = path.join(DATA_DIR, "usage.json");
 const DEFAULT_SCRIPT_PATH = path.join(REPO_ROOT, "scripts", "fetch-usage.sh");
 const DEFAULT_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
@@ -111,7 +112,7 @@ export class UsageStore {
       this.inFlight = new Promise<void>((resolve) => {
         execFile(
           "bash",
-          [this.scriptPath],
+          [this.scriptPath, "--out", this.cachePath],
           {
             cwd: REPO_ROOT,
             timeout: 20_000,

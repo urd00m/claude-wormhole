@@ -48,6 +48,8 @@ export const configSchema = z.object({
    */
   DEFAULT_RUNTIME: z.enum(["claude", "codex"]).default("claude"),
   WORMHOLE_STATE_DIR: z.string().min(1).refine(path.isAbsolute, "must be an absolute persistent path").optional(),
+  WORMHOLE_DATA_DIR: z.string().min(1).refine(path.isAbsolute, "must be an absolute data path").optional(),
+  WORMHOLE_SESSIONS_DIR: z.string().min(1).refine(path.isAbsolute, "must be an absolute sessions path").optional(),
   /**
    * Per-session context-usage footer on Claude replies. "on" (default)
    * appends a compact "🧠 [▰▰▱▱▱] 38% · 380k/1M" line to each reply,
@@ -102,8 +104,8 @@ export const env = loadEnvironment();
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT_DIR = path.resolve(here, "..");
-export const SESSIONS_DIR = process.env.WORMHOLE_WORKER === "1" ? "/user/sessions" : path.join(ROOT_DIR, "sessions");
-export const DATA_DIR = process.env.WORMHOLE_WORKER === "1" ? "/user/data" : path.join(ROOT_DIR, "data");
+export const SESSIONS_DIR = process.env.WORMHOLE_WORKER === "1" ? "/user/sessions" : env.WORMHOLE_SESSIONS_DIR ?? path.join(ROOT_DIR, "sessions");
+export const DATA_DIR = process.env.WORMHOLE_WORKER === "1" ? "/user/data" : env.WORMHOLE_DATA_DIR ?? path.join(ROOT_DIR, "data");
 export const CRONS_FILE = path.join(DATA_DIR, "crons.json");
 export const WORKDIRS_FILE = path.join(DATA_DIR, "workdirs.json");
 export const RUNTIMES_FILE = path.join(DATA_DIR, "runtimes.json");

@@ -1,5 +1,6 @@
 // Exercise the real Slack dispatch path. All provider processes and Slack calls
 // are fake; no live conversation, credentials or provider endpoints are used.
+import "../../scripts/test-env.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";

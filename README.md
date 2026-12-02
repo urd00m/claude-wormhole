@@ -469,3 +469,10 @@ exercise separate Node processes, stopped-state persistence, uncertain-turn
 handling, account pinning, resident-worker restoration, durable inbox replay,
 shared-cwd isolation, registry ownership, migration validation, and missing-state
 protection. No Slack or model credentials are used by these tests.
+
+The test runner preloads `scripts/test-env.mjs` before application modules load,
+giving each suite temporary data, session, registry, and provider directories.
+Slack integration suites also import this bootstrap for standalone runs. Child
+restart fixtures inherit their parent's sandbox. `WORMHOLE_DATA_DIR` and
+`WORMHOLE_SESSIONS_DIR` accept absolute paths; their defaults remain the checkout's
+`data/` and `sessions/`. Restricted Docker workers retain their `/user` paths.

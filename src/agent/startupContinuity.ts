@@ -3,9 +3,9 @@ import path from "node:path";
 import { RecoveryRequiredError, type ContinuityStore } from "./continuityStore.js";
 
 /** The first rollout must import every old marker before boot clears it. */
-export async function verifyIndexedThreads(root: string, store: ContinuityStore): Promise<void> {
+export async function verifyIndexedThreads(root: string, store: ContinuityStore, dataDir = path.join(root, "data")): Promise<void> {
   let entries: unknown;
-  try { entries = JSON.parse(await fs.readFile(path.join(root, "data/active-sessions.json"), "utf8")); }
+  try { entries = JSON.parse(await fs.readFile(path.join(dataDir, "active-sessions.json"), "utf8")); }
   catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
     throw new RecoveryRequiredError("Cannot verify the old active-thread index; deployment must wait.");

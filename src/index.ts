@@ -15,14 +15,14 @@ import { getCavemanStore } from "./agent/cavemanStore.js";
 import { initCredentialPool } from "./credentialPool.js";
 import { getContinuityStore } from "./agent/continuityStore.js";
 import { verifyIndexedThreads } from "./agent/startupContinuity.js";
-import { ROOT_DIR } from "./config.js";
+import { ROOT_DIR, DATA_DIR } from "./config.js";
 import { sessions } from "./agent/manager.js";
 import { getResidentWorkerRegistry } from "./agent/residentWorkerRegistry.js";
 import { drainBackgroundWorkers } from "./agent/tools/spawn.js";
 
 async function main() {
   const continuity = getContinuityStore();
-  await verifyIndexedThreads(ROOT_DIR, continuity);
+  await verifyIndexedThreads(ROOT_DIR, continuity, DATA_DIR);
   continuity.acquireOwner();
   console.log(
     env.SLACK_ALLOWED_USER_IDS.length

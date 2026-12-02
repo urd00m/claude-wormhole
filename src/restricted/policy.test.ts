@@ -1,3 +1,4 @@
+import "../../scripts/test-env.mjs";
 import assert from "node:assert/strict";
 import { RESTRICTED_USERS, RESTRICTED_CHANNEL, restrictedAccess, restrictedKey, sessionDirectory, containerName } from "./policy.js";
 import { env } from "../config.js";

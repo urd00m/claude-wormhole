@@ -1,12 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { WebClient } from "@slack/web-api";
+import { DATA_DIR } from "../config.js";
 
 export const MARKER = "satellite_antenna";
 
 type IndexEntry = { channel: string; threadTs: string };
 
-const INDEX_FILE = path.join(process.cwd(), "data", "active-sessions.json");
+const INDEX_FILE = path.join(DATA_DIR, "active-sessions.json");
 
 let writeChain: Promise<void> = Promise.resolve();
 
