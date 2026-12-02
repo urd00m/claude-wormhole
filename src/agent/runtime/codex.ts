@@ -123,14 +123,23 @@ function buildCodexEnv(): Record<string, string> {
 }
 
 function buildPrompt(input: SessionInput): string {
-  const parts: string[] = [];
+  // Every send, including resume, needs the Slack interaction contract.
+  const parts: string[] = [
+    "Wormhole Slack interaction: When you need an answer from the user before proceeding, " +
+    "ask the question as plain text in your final reply, then end the turn and wait for " +
+    "the user's next Slack message. Do not use request_user_input, request_user_input_async, " +
+    "or other interactive question tools; Wormhole does not bridge their answers to Slack. " +
+    "An accepted acknowledgment, a default option, silence, or a background notification " +
+    "is not the user's answer. Do not continue work that depends on that answer.",
+    "",
+  ];
   if (process.env.WORMHOLE_WORKER === "1") parts.push(SANDBOX_INSTRUCTION, "");
   if (input.attachments && input.attachments.length > 0) {
     parts.push("User uploaded files (in ./uploads/):");
     for (const a of input.attachments) parts.push(`- ${a}`);
     parts.push("");
   }
-  parts.push(input.text);
+  parts.push("User message:", input.text);
   return parts.join("\n");
 }
 
