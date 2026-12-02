@@ -210,7 +210,7 @@ async function main() {
     assert(args[args.indexOf("--cd") + 1] === TMP_ROOT, "cwd matches workdir");
     assert(args.includes("-o"), "-o present");
     assert(args[args.indexOf("-o") + 1] === lastFile, "-o file matches injected path");
-    assert(args[args.length - 1] === "hi", "prompt is final positional");
+    assert(args[args.length - 1].endsWith("User message:\nhi"), "user message preserved in final positional prompt");
     assert(args[args.length - 2] === "--", "-- separator before prompt");
     // Regression guard: when env.OPENAI_MODEL is blank (the default) we
     // must NOT pass `-m`. The tests run under scripts/test.sh which sets
@@ -260,7 +260,7 @@ async function main() {
     const sepIdx = args2.indexOf("--");
     assert(sepIdx > 0, "-- separator present");
     assert(args2[sepIdx - 1] === SESSION, `session UUID before --: ${args2[sepIdx - 1]}`);
-    assert(args2[sepIdx + 1] === "second", "prompt after separator");
+    assert(args2[sepIdx + 1].endsWith("User message:\nsecond"), "resumed user message preserved after separator");
     // Resume args MUST NOT include --cd / --sandbox / --add-dir — `codex exec
     // resume` rejects these (the resumed session's rollout already pins
     // cwd/sandbox). Passing them anyway → "unexpected argument '--cd' found".
