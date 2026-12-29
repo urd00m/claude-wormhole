@@ -19,7 +19,8 @@ Calling spawn:
     has no channel back to you for follow-ups, so commit any context it
     needs into this prompt.
   description: optional short label, shown in Slack lifecycle events.
-  background: optional. true = fire-and-forget; the call returns immediately
+  background: optional. Set true for independent workers that should overlap;
+    the call returns immediately
     with a dispatch ack, and worker completion is posted as a task
     notification in the Slack thread later. Default false = block and
     return the worker's final text as the tool result.
@@ -30,14 +31,19 @@ Calling spawn:
     (low/medium/high portable). Not inherited by the worker's own child
     spawns; for resident workers, applied at creation only.
 
-Multiple spawn calls in one assistant turn run in parallel — emit them as
-parallel tool_use blocks for fan-out work. Recursive depth is capped at 10.
+For parallel work, set background: true on EVERY independent spawn and
+dispatch the whole batch before waiting for results. Omitting background
+(or setting it false) blocks until that worker finishes; the Claude MCP
+tool path can serialize these calls even when emitted in one assistant
+message. Multiple tool_use blocks alone do not guarantee parallel execution.
+Use blocking mode when the next step needs that worker's result. For a
+background batch, collect completion notifications and worker output files
+before combining results; a dispatch acknowledgment is not completion.
+Recursive depth is capped at 10.
 Each spawn is a fresh CLI subprocess, so prefer single-level fan-out for
 parallelizable work; reach for deep nesting only when the problem genuinely
-calls for orchestrator → planner → critic → verifier patterns. Reserve
-background mode for genuinely long-running tasks (benchmarks, multi-minute
-verifiers, slow builds) — it adds Slack-thread noise, so don't reach for it
-for routine sub-tasks.
+calls for orchestrator → planner → critic → verifier patterns. Background
+mode is appropriate for independent batch work as well as long-running tasks.
 
 Each Slack thread has a working directory. By default it is a sandbox under sessions/.
 When a user asks to work inside a real project (e.g. "cd to ~/projects/foo", "let's

@@ -256,7 +256,7 @@ export function buildSpawnMcp(ctx: SpawnCtx): McpSdkServerConfigWithInstance {
 
   const spawnTool = tool(
     "spawn",
-    `Spawn a worker sub-agent for parallel or context-isolated work. This is the ONLY sub-agent dispatch path in this harness — native Agent/Task tool calls are denied at the canUseTool gate and redirected here. The worker has the full Claude Code tool surface AND this spawn tool itself, so deep orchestration patterns (Planner / Plan-critic / Executor / Verifier / Verdict-critic) work to depth ${MAX_SUBAGENT_DEPTH}. Multiple spawn calls in one assistant turn run in parallel. Set background: true (or run_in_background: true) for fire-and-forget — the call returns immediately with a dispatch ack and the worker's completion is posted to the Slack thread later via a task-notification event. Set runtime: "codex" to dispatch the worker to the OpenAI Codex CLI instead of Claude — useful for second opinions or Codex-specific behavior; Codex workers see no MCP tools and cannot recursively spawn. Per-call \`model\` and \`effort\` (low|medium|high|xhigh|max) tune the worker's model and reasoning effort. Current spawn-MCP depth: ${myDepth}.`,
+    `Spawn a worker sub-agent for parallel or context-isolated work. This is the ONLY sub-agent dispatch path in this harness — native Agent/Task tool calls are denied at the canUseTool gate and redirected here. The worker has the full Claude Code tool surface AND this spawn tool itself, so deep orchestration patterns (Planner / Plan-critic / Executor / Verifier / Verdict-critic) work to depth ${MAX_SUBAGENT_DEPTH}. For parallel work, set background: true (or run_in_background: true) on EVERY independent spawn and dispatch the whole batch before waiting. Default blocking calls can run serially through the Claude MCP tool path even when emitted in one assistant message; multiple tool_use blocks alone do not guarantee parallel execution. Background calls return immediately with a dispatch ack, and worker completion is posted to the Slack thread later via a task-notification event. Collect completion notifications and worker outputs before combining results; a dispatch ack is not completion. Use blocking mode when the next step needs this worker's result. Set runtime: "codex" to dispatch the worker to the OpenAI Codex CLI instead of Claude — useful for second opinions or Codex-specific behavior; Codex workers see no MCP tools and cannot recursively spawn. Per-call \`model\` and \`effort\` (low|medium|high|xhigh|max) tune the worker's model and reasoning effort. Current spawn-MCP depth: ${myDepth}.`,
     {
       prompt: z
         .string()
@@ -268,7 +268,7 @@ export function buildSpawnMcp(ctx: SpawnCtx): McpSdkServerConfigWithInstance {
       background: z
         .boolean()
         .optional()
-        .describe("If true, return immediately and let the worker run in the background. Default false (block until worker finishes, return its final text)."),
+        .describe("Set true for every independent worker in a parallel batch: return immediately, then collect completion notifications. Default false blocks until this worker finishes and can serialize a batch, even in one assistant message."),
       run_in_background: z
         .boolean()
         .optional()

@@ -40,7 +40,7 @@ const SUBAGENT_BLOCKED_TOOLS = new Set([
 const REDIRECTED_SPAWN_TOOLS = new Set(["Agent", "Task"]);
 
 const SPAWN_REDIRECT_MESSAGE =
-  "Agent/Task is disabled in this harness. Use `mcp__spawn__spawn` instead — same purpose, accepts `{ prompt: string, description?: string, background?: boolean }`. Multiple spawn calls in one assistant turn run in parallel; set `background: true` for fire-and-forget.";
+  "Agent/Task is disabled in this harness. Use `mcp__spawn__spawn` instead — same purpose, accepts `{ prompt: string, description?: string, background?: boolean }`. For parallel work, set `background: true` on every independent spawn and dispatch the whole batch before waiting for completion notifications. Default blocking calls can run serially even in one assistant message; multiple tool_use blocks alone do not guarantee parallel execution.";
 
 // AskUserQuestion has no Slack surface (the CLI's picker UI is interactive-
 // only) and under bypassPermissions the CLI returns an empty answer when the
